@@ -1,0 +1,87 @@
+rules_version = '2';
+// חוקי האבטחה של LINKA: מי רשאי לקרוא ולכתוב כל אוסף.
+// זו ההגנה האמיתית על הנתונים (ההסתרה בממשק היא רק נוחות).
+// מעלים עם: npm run deploy:rules
+// תפקידים: אורח (לא מחובר) | צרכן (כל מחובר) | משפיענית (influencers.ownerUid) | מותג (brands.ownerUid) | מנהלת (roles/{uid}.admin)
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(db)/documents/roles/$(request.auth.uid))
+      && get(/databases/$(db)/documents/roles/$(request.auth.uid)).data.admin == true; }
+    function ownsBrand(bid) { return signedIn() && bid is string
+      && get(/databases/$(db)/documents/brands/$(bid)).data.ownerUid == request.auth.uid; }
+    function ownsInf(iid) { return signedIn() && iid is string
+      && get(/databases/$(db)/documents/influencers/$(iid)).data.ownerUid == request.auth.uid; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function futureEnd() { return request.resource.data.end is number && request.resource.data.end > request.time.toMillis(); }
+
+    // תפקיד מנהלת: נקבע ידנית ב-Console בלבד (roles/{uid} = { admin: true })
+    match /roles/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if false;
+    }
+    match /users/{uid}/profile/main {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+    match /brands/{id} {
+      allow read: if true;
+      allow create: if isAdmin() || (signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.url is string && request.resource.data.url.matches('https?://.+'));
+      allow update: if isAdmin() || (ownsBrand(id) && !changed().hasAny(['ownerUid'])
+        && request.resource.data.url.matches('https?://.+'));
+      allow delete: if isAdmin();
+    }
+    match /influencers/{id} {
+      allow read: if true;
+      allow create: if isAdmin()
+        || (signedIn() && request.resource.data.ownerUid == request.auth.uid)
+        || (request.resource.data.ownerUid == null && request.resource.data.brandIds.size() == 1
+            && ownsBrand(request.resource.data.brandIds[0]));
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.ownerUid == request.auth.uid && !changed().hasAny(['ownerUid', 'brandIds']))
+        || (changed().hasOnly(['brandIds'])
+            && request.resource.data.brandIds.size() == resource.data.brandIds.size() + 1
+            && ownsBrand(request.resource.data.brandIds[request.resource.data.brandIds.size() - 1]));
+      allow delete: if isAdmin();
+    }
+    // פרטי ההטבה הציבוריים, בלי קוד ובלי גובה הנחה
+    match /offers/{id} {
+      allow read: if true;
+      allow create: if futureEnd() && (isAdmin()
+        || (ownsBrand(request.resource.data.brandId) && request.resource.data.status == 'active')
+        || (ownsInf(request.resource.data.influencerId) && request.resource.data.status == 'pending'));
+      allow update: if isAdmin() || ownsBrand(resource.data.brandId)
+        || (signedIn() && changed().hasOnly(['stats']));
+      allow delete: if isAdmin();
+    }
+    // קוד, הנחה, קישור ותנאים: נחשפים רק למשתמשים רשומים
+    match /offer_secrets/{id} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin()
+        || ownsBrand(get(/databases/$(db)/documents/offers/$(id)).data.brandId)
+        || (ownsInf(get(/databases/$(db)/documents/offers/$(id)).data.influencerId)
+            && get(/databases/$(db)/documents/offers/$(id)).data.status == 'pending');
+    }
+    // יומן האירועים: מזין את הדאשבורד. כל אחד יכול לרשום אירוע, רק מנהלת קוראת.
+    match /events/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['type', 'uid', 'email', 'sid', 'data', 'ts'])
+        && request.resource.data.ts is number && request.resource.data.type is string
+        && request.resource.data.type.size() < 40
+        && (request.resource.data.uid == null || (signedIn() && request.resource.data.uid == request.auth.uid));
+      allow read: if isAdmin();
+    }
+    match /missing_searches/{id} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() || request.resource.data.keys().hasOnly(['term', 'ts', 'count', 'notifyUids'])
+        && (!('notifyUids' in request.resource.data) || signedIn() || (resource != null && !changed().hasAny(['notifyUids'])));
+    }
+    match /fairness/{id} {
+      allow read: if isAdmin();
+      allow create, update: if request.resource.data.keys().hasOnly(['impressions', 'firsts']);
+    }
+    match /notifications/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.to is string && request.resource.data.ts is number;
+    }
+  }
+}
