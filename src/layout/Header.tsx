@@ -8,6 +8,7 @@ import { useToast } from '../components/ui/Toast';
 import { Logo } from '../components/ui/Logo';
 import { unreadCount } from '../domain/selectors';
 import { ss } from '../lib/storage';
+import { ADMIN_LOGIN_REQUIRED } from '../lib/constants';
 import { About } from '../features/consumer/About';
 import { useOpenForm, type FormName } from '../features/useOpenForm';
 
@@ -49,6 +50,7 @@ export function Header() {
           <NavLink to="/" end className={({ isActive }) => (isActive ? 'on' : '')}>מותגים</NavLink>
           <NavLink to="/favorites" className={({ isActive }) => (isActive ? 'on' : '')}>מועדפים</NavLink>
           <a href="#" onClick={(e) => { e.preventDefault(); open(<About />); }}>אודות</a>
+          {!ADMIN_LOGIN_REQUIRED && <NavLink to="/admin" className={({ isActive }) => (isActive ? 'on' : '')}>לוח בקרה</NavLink>}
         </nav>
         <div className="hend">
           {me ? (

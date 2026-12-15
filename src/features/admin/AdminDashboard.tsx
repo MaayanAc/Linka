@@ -3,7 +3,8 @@ import { useData } from '../../data/DataContext';
 import { useModal } from '../../components/ui/Modal';
 import { activeOffers, fairRows, isAdmin } from '../../domain/selectors';
 import { log, useActions } from '../../domain/useActions';
-import { EVENT_NAMES } from '../../lib/constants';
+import { ADMIN_LOGIN_REQUIRED, EVENT_NAMES } from '../../lib/constants';
+import { useOpenForm } from '../useOpenForm';
 import { ss } from '../../lib/storage';
 import { fmtDate } from '../../lib/utils';
 import { AdminLogin } from './AdminLogin';
@@ -93,9 +94,16 @@ function FairnessAndLog() {
 
 function Dashboard() {
   const [tab, setTab] = useState<'overview' | 'fair'>('overview');
+  const openForm = useOpenForm();
   return (
     <section className="band">
       <h1>לוח בקרה</h1>
+      {!ADMIN_LOGIN_REQUIRED && <p className="note">גישה פתוחה בלי התחברות (שלב פיתוח). לפני העלייה לאוויר משנים את ADMIN_LOGIN_REQUIRED ל-true.</p>}
+      <div className="row" style={{ margin: '12px 0 18px' }}>
+        <button className="btn sm" onClick={() => openForm('brand-admin')}>+ הוספת מותג</button>
+        <button className="btn sm" onClick={() => openForm('inf-new')}>+ הוספת משפיענית</button>
+        <button className="btn sm" onClick={() => openForm('offer-admin')}>+ הוספת קוד קופון</button>
+      </div>
       <div className="tabs" role="tablist" style={{ maxWidth: 420 }}>
         <button role="tab" className={tab === 'overview' ? 'on' : ''} onClick={() => setTab('overview')}>סקירה</button>
         <button role="tab" className={tab === 'fair' ? 'on' : ''} onClick={() => setTab('fair')}>שוויוניות ויומן</button>
@@ -106,11 +114,12 @@ function Dashboard() {
 }
 
 /**
- * לוח בקרה למנהלת. נדרש גם תפקיד admin וגם כניסה דרך מסך "כניסת מנהלות" באותה לשונית.
+ * לוח בקרה למנהלת. כש-ADMIN_LOGIN_REQUIRED פעיל, נדרש גם תפקיד admin וגם כניסה דרך מסך "כניסת מנהלות".
  */
 export function AdminDashboard() {
   const { me } = useData();
   const [ok, setOk] = useState(!!ss.get('linka.adminOk', 0));
+  if (!ADMIN_LOGIN_REQUIRED) return <Dashboard />;
   if (!isAdmin(me) || !ok) return <AdminLogin onOk={() => setOk(true)} />;
   return <Dashboard />;
 }

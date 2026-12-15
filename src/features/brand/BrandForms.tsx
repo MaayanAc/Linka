@@ -12,12 +12,12 @@ import type { OfferType } from '../../types';
 import { useCurrentBrand } from './CurrentBrand';
 
 /** פתיחת מותג חדש (בעלי מותג) או הוספת מותג (מנהלת) */
-export function BrandNewForm() {
+export function BrandNewForm({ asAdmin = false }: { asAdmin?: boolean }) {
   const { store, me } = useData();
   const toast = useToast();
   const nav = useNavigate();
   const { setBrand } = useCurrentBrand();
-  const admin = isAdmin(me);
+  const admin = asAdmin || isAdmin(me);
   return (
     <ModalForm title={admin ? 'הוספת מותג' : 'פתיחת מותג חדש'} submitLabel="שמירת המותג" onSubmit={async (d) => {
       const name = d.name.trim();

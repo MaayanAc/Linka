@@ -29,7 +29,7 @@ export function AdminOfferForm() {
   const toast = useToast();
   return (
     <ModalForm title="הוספת קוד קופון" submitLabel="פרסום ההטבה" onSubmit={async (d) => {
-      await saveOffer(buildOffer({ ...d, brandId: d.brandId, type: d.type as OfferType }, 'active', 'admin', me!.uid));
+      await saveOffer(buildOffer({ ...d, brandId: d.brandId, type: d.type as OfferType }, 'active', 'admin', me?.uid ?? 'admin-open'));
       const i = byId(db, 'influencers', d.influencerId);
       if (i && !(i.brandIds || []).includes(d.brandId)) await store.arr('influencers', i.id, 'brandIds', d.brandId);
       announceOffer(d.brandId);

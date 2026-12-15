@@ -39,5 +39,13 @@ export const defPrefs = (): Prefs => ({
   new_brands: true, new_influencers: true, new_offers: true, expiring: true, fav_updates: true, extensions: true,
 });
 
+/**
+ * גישה ללוח הבקרה של המנהלת.
+ * false = לוח הבקרה פתוח בכתובת #/admin בלי שם משתמש וסיסמה (שלב פיתוח, לפני שיש משתמשים).
+ * true  = נדרשת כניסת מנהלת (חשבון עם roles/{uid}.admin == true).
+ * חשוב: להחזיר ל-true לפני שהאתר עולה לאוויר עם נתונים אמיתיים.
+ */
+export const ADMIN_LOGIN_REQUIRED = false;
+
 export const DAY = 864e5;
 export const HOUR = 36e5;

@@ -5,6 +5,7 @@ import { useToast } from '../components/ui/Toast';
 import { useRequireLogin } from '../auth/useRequireLogin';
 import { isAdmin, myBrands, myInfluencer } from '../domain/selectors';
 import { AdminInfluencerForm, AdminOfferForm } from './admin/AdminForms';
+import { ADMIN_LOGIN_REQUIRED } from '../lib/constants';
 import { BrandAddInfluencerForm, BrandNewForm, BrandOfferForm, BrandUrlForm } from './brand/BrandForms';
 import { InfluencerOfferForm, InfluencerRegisterForm } from './influencer/InfluencerForms';
 
@@ -18,6 +19,7 @@ const FORMS = {
   'offer-inf': { C: InfluencerOfferForm, needs: 'influencer' },
   'inf-new': { C: AdminInfluencerForm, needs: 'admin' },
   'offer-admin': { C: AdminOfferForm, needs: 'admin' },
+  'brand-admin': { C: () => <BrandNewForm asAdmin />, needs: 'admin' },
 } as const;
 
 export type FormName = keyof typeof FORMS;
@@ -28,6 +30,11 @@ export function useOpenForm() {
   const requireLogin = useRequireLogin();
   return useCallback(
     function openForm(name: FormName) {
+      // שלב פיתוח: טפסי המנהלת נפתחים בלי התחברות
+      if (!ADMIN_LOGIN_REQUIRED && FORMS[name].needs === 'admin') {
+        const C = FORMS[name].C;
+        return open(<C />);
+      }
       requireLogin('צריך להתחבר כדי להמשיך.', () => {
         const { db, me } = latest.current!;
         const f = FORMS[name];
