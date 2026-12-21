@@ -8,6 +8,7 @@ import { useOpenForm } from '../useOpenForm';
 import { ss } from '../../lib/storage';
 import { fmtDate } from '../../lib/utils';
 import { AdminLogin } from './AdminLogin';
+import { DemoDataButton } from './DemoData';
 import { Overview } from './dashboard/Overview';
 import { buildCsv, downloadCsv, type CsvKind } from './csv';
 
@@ -103,6 +104,7 @@ function Dashboard() {
         <button className="btn sm" onClick={() => openForm('brand-admin')}>+ הוספת מותג</button>
         <button className="btn sm" onClick={() => openForm('inf-new')}>+ הוספת משפיענית</button>
         <button className="btn sm" onClick={() => openForm('offer-admin')}>+ הוספת קוד קופון</button>
+        <DemoDataButton />
       </div>
       <div className="tabs" role="tablist" style={{ maxWidth: 420 }}>
         <button role="tab" className={tab === 'overview' ? 'on' : ''} onClick={() => setTab('overview')}>סקירה</button>
