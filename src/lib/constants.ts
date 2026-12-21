@@ -45,7 +45,7 @@ export const defPrefs = (): Prefs => ({
  * true  = נדרשת כניסת מנהלת (חשבון עם roles/{uid}.admin == true).
  * חשוב: להחזיר ל-true לפני שהאתר עולה לאוויר עם נתונים אמיתיים.
  */
-export const ADMIN_LOGIN_REQUIRED = false;
+export const ADMIN_LOGIN_REQUIRED = true;
 
 export const DAY = 864e5;
 export const HOUR = 36e5;
