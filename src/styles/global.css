@@ -195,3 +195,4 @@ img.blogo{object-fit:contain;background:#fff;border:1px solid var(--line)}
 @media(max-width:600px){.profile{flex-direction:column;text-align:center}.profile .row{justify-content:center}.types{grid-template-columns:1fr}.typecard{flex-direction:row;justify-content:flex-start;text-align:start;gap:10px}.typecard small{margin-inline-start:auto}}
 @media(prefers-reduced-motion:reduce){.page-in{animation:none}.minicard,.bcard,.typecard{transition:none}}
 .icard .bhead a,.minicard,.who a{text-decoration:none}
+.modal.gate{z-index:45;backdrop-filter:blur(6px)}

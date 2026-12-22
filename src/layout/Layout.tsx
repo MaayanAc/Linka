@@ -1,9 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useData } from '../data/DataContext';
-import { useModal } from '../components/ui/Modal';
 import { myNotifications } from '../domain/selectors';
-import { ss } from '../lib/storage';
 import { logVisit } from '../domain/useActions';
 import { Welcome } from '../features/consumer/Welcome';
 import { Header } from './Header';
@@ -35,7 +33,6 @@ function usePushNotifier() {
 }
 
 export function Layout() {
-  const { open } = useModal();
   const { pathname } = useLocation();
   usePushNotifier();
   useEffect(() => {
@@ -44,21 +41,22 @@ export function Layout() {
   useEffect(() => {
     scrollTo(0, 0);
   }, [pathname]);
-  // מסך הפתיחה עם בחירת סוג המשתמש: פעם אחת בכל כניסה, למי שלא מחובר
+  // מסך הפתיחה עם בחירת סוג המשתמש: חובה להירשם או להתחבר כדי להיכנס לאתר
   const { me } = useData();
-  const loggedIn = !!me;
-  useEffect(() => {
-    if (!loggedIn && pathname !== '/admin' && !ss.get('linka.welcomeSeen', 0)) {
-      ss.set('linka.welcomeSeen', 1);
-      open(<Welcome />);
-    }
-  }, [open, loggedIn, pathname]);
+  const gated = !me && pathname !== '/admin';
   return (
     <>
       <div id="bg" aria-hidden="true"><i /><i /><i /><i /></div>
       <Header />
       <main><Outlet /></main>
       <Footer />
+      {gated && (
+        <div className="modal gate">
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="הרשמה ל-LINKA">
+            <Welcome />
+          </div>
+        </div>
+      )}
     </>
   );
 }
