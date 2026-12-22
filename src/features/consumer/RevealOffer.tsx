@@ -6,7 +6,7 @@ import { CodeBox } from '../../components/ui/CodeBox';
 import { Timer } from '../../components/ui/Timer';
 import { byId, fullOffer } from '../../domain/selectors';
 import { log, useActions } from '../../domain/useActions';
-import { TYPES } from '../../lib/constants';
+import { DEMO_TAG, TYPES } from '../../lib/constants';
 
 /** חלון חשיפת ההטבה: קוד, הנחה, תנאים, טיימר וכפתור לרכישה */
 function RevealSheet({ oid }: { oid: string }) {
@@ -31,6 +31,7 @@ function RevealSheet({ oid }: { oid: string }) {
   const href = o.link || b?.url || '#';
   return (
     <>
+      {o.isDemo && <span className="badge demo">{DEMO_TAG}</span>}
       <div className="meta">{b?.name}{inf ? ` · ${inf.name}` : ' · הטבת המותג'}</div>
       <h2 style={{ margin: '4px 0 2px' }}>{TYPES[o.type]}</h2>
       {o.discount ? <div className="big">{o.discount} הנחה</div> : <div className="meta">קישור אישי לשיוך הרכישה למשפיענית</div>}

@@ -1,14 +1,23 @@
-import type { Brand } from '../types';
+import type { Brand, Influencer } from '../types';
 import { lev, norm } from './utils';
 
-/** חיפוש מותג בעברית או באנגלית, כולל סבילות לשגיאות הקלדה */
+/** חיפוש מותג בעברית או באנגלית (וגם לפי קטגוריה), כולל סבילות לשגיאות הקלדה */
 export function matchBrands(brands: Brand[], q: string): Brand[] {
+  return fuzzy(brands, q, (b) => [b.name, b.nameEn, b.category]);
+}
+
+/** חיפוש משפיענית לפי שם, תחום התמחות או קטגוריה */
+export function matchInfluencers(infs: Influencer[], q: string): Influencer[] {
+  return fuzzy(infs, q, (i) => [i.name, i.niche, i.category]);
+}
+
+function fuzzy<T>(items: T[], q: string, names: (x: T) => (string | undefined)[]): T[] {
   const n = norm(q);
-  if (!n) return brands.slice();
-  const out: [number, Brand][] = [];
-  for (const b of brands) {
+  if (!n) return items.slice();
+  const out: [number, T][] = [];
+  for (const b of items) {
     let best = 99;
-    for (const name of [b.name, b.nameEn]) {
+    for (const name of names(b)) {
       const v = norm(name);
       if (!v) continue;
       if (v.includes(n)) best = Math.min(best, v.startsWith(n) ? 0 : 1);

@@ -8,7 +8,7 @@ import { ModalProvider } from './components/ui/Modal';
 import { CurrentBrandProvider } from './features/brand/CurrentBrand';
 import './styles/global.css';
 
-// HashRouter: הכתובות נראות כמו .../#/brands/nora, כך שהאתר עובד ב-GitHub Pages בלי הגדרות שרת
+// HashRouter: הכתובות נראות כמו .../#/brand/castro, כך שהאתר עובד ב-GitHub Pages בלי הגדרות שרת
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <DataProvider>

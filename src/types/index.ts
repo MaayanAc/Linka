@@ -1,6 +1,9 @@
 /** טיפוסי הנתונים של LINKA. כל ממשק כאן מתאים לאוסף (collection) ב-Firestore. */
 
-export type Category = 'אופנה' | 'לייף סטייל' | 'מוצרי מטבח' | 'ביוטי וטיפוח' | 'מצעים ומגבות';
+export type Category = 'אופנה' | 'ביוטי וטיפוח' | 'כושר וספורט' | 'לייף סטייל' | 'עיצוב הבית' | 'מוצרי מטבח' | 'מצעים ומגבות';
+
+/** סוג המשתמש שנבחר בהרשמה. מנהלת נקבעת רק ב-Firebase Console */
+export type UserType = 'consumer' | 'influencer' | 'business';
 
 /** ארבעת התפקידים באפליקציה */
 export type Role = 'consumer' | 'influencer' | 'brand' | 'admin';
@@ -12,6 +15,10 @@ export interface Brand {
   category: Category | string;
   url: string;
   desc: string;
+  /** כתובת לוגו (קובץ בתיקיית public/assets). בלי לוגו מוצג שם המותג כטקסט */
+  logo?: string;
+  /** שם המשתמש של המותג באינסטגרם (רק קישור מאומת) */
+  instagram?: string;
   /** ה-uid של בעלי המותג. null = מותג שהמנהלת יצרה */
   ownerUid: string | null;
   createdAt: number;
@@ -23,6 +30,12 @@ export interface Influencer {
   instagram: string;
   tiktok: string;
   bio: string;
+  /** תחום ההתמחות כפי שמוצג בפרופיל, למשל "אופנה וסטייל" */
+  niche?: string;
+  /** קטגוריה לסינון בדף הבית */
+  category?: Category | string;
+  /** תמונת פרופיל (קובץ בתיקיית public/assets) */
+  photo?: string;
   brandIds: string[];
   /** ה-uid של המשפיענית. null = פרופיל שמותג או מנהלת יצרו */
   ownerUid: string | null;
@@ -51,6 +64,8 @@ export interface Offer {
   createdBy: 'brand' | 'influencer' | 'admin';
   createdByUid?: string;
   stats: OfferStats;
+  /** קופון לדוגמה בלבד: מוצג עם התגית "קופון דמו – לא למימוש" */
+  isDemo?: boolean;
   createdAt: number;
   decidedAt?: number;
   decidedBy?: string;
@@ -123,6 +138,7 @@ export interface Profile {
   seenAt: number;
   createdAt?: number;
   rememberEmail?: boolean;
+  userType?: UserType;
 }
 
 /** המשתמש המחובר */

@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import type { Offer } from '../../types';
 import { useData } from '../../data/DataContext';
 import { byId } from '../../domain/selectors';
-import { initials } from '../../lib/utils';
+import { InfAvatar } from '../../components/ui/Avatar';
+import { DEMO_TAG } from '../../lib/constants';
 import { Socials } from '../../components/ui/Socials';
 import { Timer } from '../../components/ui/Timer';
 import { useReveal } from './RevealOffer';
@@ -16,13 +17,14 @@ export function OfferCard({ o, showBrand }: { o: Offer; showBrand?: boolean }) {
   return (
     <article className="card offer">
       <div className="who">
-        <span className="av" aria-hidden="true">{initials(who)}</span>
+        <InfAvatar inf={inf} name={who} />
         <div>
-          <b>{inf ? <Link to={`/influencers/${inf.id}`}>{inf.name}</Link> : `${who} · הטבת המותג`}</b>
+          <b>{inf ? <Link to={`/influencer/${inf.id}`}>{inf.name}</Link> : `${who} · הטבת המותג`}</b>
           <Socials inf={inf} />
         </div>
       </div>
-      {showBrand && b && <div className="meta">מותג: <Link to={`/brands/${b.id}`}>{b.name}</Link></div>}
+      {showBrand && b && <div className="meta">מותג: <Link to={`/brand/${b.id}`}>{b.name}</Link></div>}
+      {o.isDemo && <span className="badge demo">{DEMO_TAG}</span>}
       <div className="sealed">ההטבה והקוד מוסתרים עד החשיפה</div>
       <div className="tline"><span>תוקף ההטבה</span><Timer end={o.end} /></div>
       <button className="btn pri wide" onClick={() => reveal(o.id)}>חשיפת הטבה וקוד קופון</button>

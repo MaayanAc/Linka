@@ -84,7 +84,7 @@ export function useActions() {
         }
         t.remove();
       }
-      toast(ok ? 'הקוד הועתק ללוח' : 'לא הצלחנו להעתיק, סמנו את הקוד ידנית');
+      toast(ok ? 'הקוד הועתק בהצלחה' : 'לא הצלחנו להעתיק, סמנו את הקוד ידנית');
       if (offerId && ok) {
         store().incr('offers', offerId, 'stats.copies');
         log('copy', { offerId });

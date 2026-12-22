@@ -85,7 +85,7 @@ function Dashboard() {
         {infs.length ? infs.map((i) => (
           <div key={i.id} className="who" style={{ marginBottom: 10 }}>
             <span className="av">{initials(i.name)}</span>
-            <div><Link to={`/influencers/${i.id}`}><b>{i.name}</b></Link><Socials inf={i} /></div>
+            <div><Link to={`/influencer/${i.id}`}><b>{i.name}</b></Link><Socials inf={i} /></div>
           </div>
         )) : <p className="meta">עדיין אין משפיעניות משויכות.</p>}
       </div>

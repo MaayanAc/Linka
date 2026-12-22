@@ -31,7 +31,7 @@ function Dashboard() {
       <h1>שלום {i!.name}</h1>
       <div className="row" style={{ marginBottom: 18 }}>
         <button className="btn pri" onClick={() => openForm('offer-inf')}>+ הוספת קוד קופון</button>
-        <Link className="btn" to={`/influencers/${i!.id}`}>לפרופיל הציבורי</Link>
+        <Link className="btn" to={`/influencer/${i!.id}`}>לפרופיל הציבורי</Link>
       </div>
       <div className="stats">
         <div className="card stat"><b>{mine.filter((o) => offerState(o, t) === 'active').length}</b>קודים פעילים</div>

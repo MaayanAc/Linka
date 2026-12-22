@@ -19,6 +19,9 @@ export default function App() {
       <Route element={<Layout />}>
         {/* צרכנים (כולם) */}
         <Route index element={<HomePage />} />
+        <Route path="brand/:id" element={<BrandPage />} />
+        <Route path="influencer/:id" element={<InfluencerPage />} />
+        {/* כתובות ישנות, כדי שקישורים קודמים ימשיכו לעבוד */}
         <Route path="brands/:id" element={<BrandPage />} />
         <Route path="influencers/:id" element={<InfluencerPage />} />
         <Route path="favorites" element={<FavoritesPage />} />

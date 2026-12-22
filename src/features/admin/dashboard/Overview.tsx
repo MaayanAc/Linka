@@ -99,7 +99,7 @@ export function Overview() {
 
       {/* 4. טופ 5 */}
       <div className="two">
-        <TopList title="משפיעניות מובילות" sub="לפי העתקות קוד בתקופה" rows={d.topInfluencers.map((r) => ({ ...r, to: `/influencers/${r.id}` }))} />
+        <TopList title="משפיעניות מובילות" sub="לפי העתקות קוד בתקופה" rows={d.topInfluencers.map((r) => ({ ...r, to: `/influencer/${r.id}` }))} />
         <TopList title="קופונים מובילים" sub="לפי העתקות קוד בתקופה" rows={d.topOffers} />
       </div>
     </>

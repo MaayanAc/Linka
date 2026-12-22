@@ -3,9 +3,9 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { useData } from '../data/DataContext';
 import { useModal } from '../components/ui/Modal';
 import { myNotifications } from '../domain/selectors';
-import { ls } from '../lib/storage';
+import { ss } from '../lib/storage';
 import { logVisit } from '../domain/useActions';
-import { About } from '../features/consumer/About';
+import { Welcome } from '../features/consumer/Welcome';
 import { Header } from './Header';
 import { Footer } from './Footer';
 
@@ -44,12 +44,15 @@ export function Layout() {
   useEffect(() => {
     scrollTo(0, 0);
   }, [pathname]);
+  // מסך הפתיחה עם בחירת סוג המשתמש: פעם אחת בכל כניסה, למי שלא מחובר
+  const { me } = useData();
+  const loggedIn = !!me;
   useEffect(() => {
-    if (!ls.get('linka.aboutSeen', 0)) {
-      ls.set('linka.aboutSeen', 1);
-      open(<About />);
+    if (!loggedIn && pathname !== '/admin' && !ss.get('linka.welcomeSeen', 0)) {
+      ss.set('linka.welcomeSeen', 1);
+      open(<Welcome />);
     }
-  }, [open]);
+  }, [open, loggedIn, pathname]);
   return (
     <>
       <div id="bg" aria-hidden="true"><i /><i /><i /><i /></div>

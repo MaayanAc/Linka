@@ -1,6 +1,8 @@
 import type { Category, OfferStatus, OfferType, Prefs, Topic } from '../types';
 
-export const CATS: Category[] = ['אופנה', 'לייף סטייל', 'מוצרי מטבח', 'ביוטי וטיפוח', 'מצעים ומגבות'];
+export const CATS: Category[] = ['אופנה', 'ביוטי וטיפוח', 'כושר וספורט', 'לייף סטייל', 'עיצוב הבית', 'מוצרי מטבח', 'מצעים ומגבות'];
+
+export const DEMO_TAG = 'קופון דמו – לא למימוש';
 
 export const TYPES: Record<OfferType, string> = {
   code: 'קוד קופון להזנה באתר המותג',

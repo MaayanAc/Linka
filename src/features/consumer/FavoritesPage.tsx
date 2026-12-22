@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useData } from '../../data/DataContext';
 import { RequireRole } from '../../auth/RequireRole';
 import { byId } from '../../domain/selectors';
-import { initials } from '../../lib/utils';
+import { InfAvatar } from '../../components/ui/Avatar';
 import { BrandCard } from './BrandCard';
 
 function Favorites() {
@@ -16,7 +16,7 @@ function Favorites() {
       {bs.length ? <div className="grid">{bs.map((b) => <BrandCard key={b.id} b={b} />)}</div> : <p className="meta">עוד אין מותגים במועדפים. לוחצים על ♡ בכרטיס מותג.</p>}
       <h2 style={{ marginTop: 28 }}>משפיעניות</h2>
       {is.length ? (
-        <div className="grid">{is.map((i) => <Link key={i.id} className="card who" to={`/influencers/${i.id}`} style={{ textDecoration: 'none' }}><span className="av">{initials(i.name)}</span><b>{i.name}</b></Link>)}</div>
+        <div className="grid">{is.map((i) => <Link key={i.id} className="card who" to={`/influencer/${i.id}`} style={{ textDecoration: 'none' }}><InfAvatar inf={i} /><b>{i.name}</b></Link>)}</div>
       ) : <p className="meta">עוד אין משפיעניות במועדפים.</p>}
     </section>
   );
